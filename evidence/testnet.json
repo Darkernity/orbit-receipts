@@ -1,0 +1,96 @@
+{
+  "contract": "CBBIDHUDXNAYPDC43BBL2LLQZ2VY5QOZYMKUNWWJGGTGPYKC6MF6Q6BY",
+  "network": "testnet",
+  "records": [
+    {
+      "amount": "10000000",
+      "artifact_hash": "a7bd04a741c6151dd1620c63b4b51b2b7af9314f8ed2ccf65d4b5ea419fab1ba",
+      "created_ledger": 6453803,
+      "job_id": "usage_0042",
+      "memo": "Aggregate input and output tokens for batch 42",
+      "payee": "GCBJ7CVES7UFELSJTPAHXITCVIYGCJTRMNM3G4BTMFRLUSFBDKPIATVV",
+      "payer": "GB6YA2XIQKO7QJCK7XUFVNQNY5XZCLWN66V3VWX5X47G5C24CKK6JTHH",
+      "settled_ledger": 6453806,
+      "status": "Released",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    {
+      "amount": "2500000",
+      "artifact_hash": null,
+      "created_ledger": 6453811,
+      "job_id": "usage_0043",
+      "memo": "Cancelled usage report for batch 43",
+      "payee": "GCBJ7CVES7UFELSJTPAHXITCVIYGCJTRMNM3G4BTMFRLUSFBDKPIATVV",
+      "payer": "GB6YA2XIQKO7QJCK7XUFVNQNY5XZCLWN66V3VWX5X47G5C24CKK6JTHH",
+      "settled_ledger": 6453814,
+      "status": "Refunded",
+      "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    }
+  ],
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "transactions": [
+    {
+      "closed_at": "2026-12-26T13:43:50Z",
+      "fee_stroops": "6904039",
+      "hash": "3ca5aa17a354cb2aa67e27c9c9dd15c542e73bfdab30a1eb3dc4c7032f8b50e4",
+      "ledger": 6453794,
+      "method": "upload_contract_wasm"
+    },
+    {
+      "closed_at": "2026-12-26T13:43:55Z",
+      "fee_stroops": "78595421",
+      "hash": "839edec405f2215d216f7b0e498419b7b5d1b70e28899fe733adb8c4b20f52fa",
+      "ledger": 6453795,
+      "method": "create_contract_v2"
+    },
+    {
+      "closed_at": "2026-12-26T13:44:35Z",
+      "fee_stroops": "835992",
+      "hash": "64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a",
+      "job_id": "usage_0042",
+      "ledger": 6453803,
+      "method": "create_payment",
+      "receipt_event": "0027718872819912704-0000000001",
+      "transfer_event": "0027718872819912704-0000000000"
+    },
+    {
+      "closed_at": "2026-12-26T13:44:50Z",
+      "fee_stroops": "59624",
+      "hash": "62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663",
+      "job_id": "usage_0042",
+      "ledger": 6453806,
+      "method": "release",
+      "receipt_event": "0027718885704814592-0000000001",
+      "transfer_event": "0027718885704814592-0000000000"
+    },
+    {
+      "closed_at": "2026-12-26T13:45:00Z",
+      "fee_stroops": "3258",
+      "hash": "7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433",
+      "job_id": "usage_0042",
+      "ledger": 6453808,
+      "method": "get_record"
+    },
+    {
+      "closed_at": "2026-12-26T13:45:15Z",
+      "fee_stroops": "726815",
+      "hash": "d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf",
+      "job_id": "usage_0043",
+      "ledger": 6453811,
+      "method": "create_payment",
+      "receipt_event": "0027718907179622400-0000000001",
+      "transfer_event": "0027718907179622400-0000000000"
+    },
+    {
+      "closed_at": "2026-12-26T13:45:30Z",
+      "fee_stroops": "15787",
+      "hash": "177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327",
+      "job_id": "usage_0043",
+      "ledger": 6453814,
+      "method": "refund",
+      "receipt_event": "0027718920064548864-0000000001",
+      "transfer_event": "0027718920064548864-0000000000"
+    }
+  ],
+  "wasm_sha256": "b8ca02e7f1eef13b98b25df3dfb74ad4813323760fa71a874f3db0c03ae18d9d"
+}
