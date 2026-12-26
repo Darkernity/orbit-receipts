@@ -1,0 +1,13 @@
+/target/
+/test_snapshots/
+.stellar/
+.soroban/
+secrets/
+.env
+.env.*
+*.key
+*.pem
+*.log
+__pycache__/
+.venv/
+.DS_Store
