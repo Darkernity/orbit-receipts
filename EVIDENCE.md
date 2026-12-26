@@ -23,11 +23,11 @@ The first three calls after deployment use `usage_0042`. The last two use `usage
 |---|---|---:|---|
 | Upload Wasm | 13:43:50 | 6453794 | [`3ca5aa17a354cb2aa67e27c9c9dd15c542e73bfdab30a1eb3dc4c7032f8b50e4`](https://stellar.expert/explorer/testnet/tx/3ca5aa17a354cb2aa67e27c9c9dd15c542e73bfdab30a1eb3dc4c7032f8b50e4) · [Horizon](https://horizon-testnet.stellar.org/transactions/3ca5aa17a354cb2aa67e27c9c9dd15c542e73bfdab30a1eb3dc4c7032f8b50e4) |
 | Deploy with native XLM | 13:43:55 | 6453795 | [`839edec405f2215d216f7b0e498419b7b5d1b70e28899fe733adb8c4b20f52fa`](https://stellar.expert/explorer/testnet/tx/839edec405f2215d216f7b0e498419b7b5d1b70e28899fe733adb8c4b20f52fa) · [Horizon](https://horizon-testnet.stellar.org/transactions/839edec405f2215d216f7b0e498419b7b5d1b70e28899fe733adb8c4b20f52fa) |
-| Deposit 1 XLM | 13:44:35 | 6453803 | [`64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a`](https://stellar.expert/explorer/testnet/tx/64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a) · [Horizon](https://horizon-testnet.stellar.org/transactions/64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a) |
-| Release 1 XLM | 13:44:50 | 6453806 | [`62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663`](https://stellar.expert/explorer/testnet/tx/62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663) · [Horizon](https://horizon-testnet.stellar.org/transactions/62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663) |
-| Submit a read | 13:45:00 | 6453808 | [`7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433`](https://stellar.expert/explorer/testnet/tx/7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433) · [Horizon](https://horizon-testnet.stellar.org/transactions/7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433) |
-| Deposit 0.25 XLM | 13:45:15 | 6453811 | [`d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf`](https://stellar.expert/explorer/testnet/tx/d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf) · [Horizon](https://horizon-testnet.stellar.org/transactions/d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf) |
-| Refund 0.25 XLM | 13:45:30 | 6453814 | [`177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327`](https://stellar.expert/explorer/testnet/tx/177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327) · [Horizon](https://horizon-testnet.stellar.org/transactions/177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327) |
+| `create_payment` · 1 XLM | 13:44:35 | 6453803 | [`64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a`](https://stellar.expert/explorer/testnet/tx/64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a) · [Horizon](https://horizon-testnet.stellar.org/transactions/64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a) |
+| `release` · 1 XLM | 13:44:50 | 6453806 | [`62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663`](https://stellar.expert/explorer/testnet/tx/62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663) · [Horizon](https://horizon-testnet.stellar.org/transactions/62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663) |
+| `get_record` · submitted | 13:45:00 | 6453808 | [`7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433`](https://stellar.expert/explorer/testnet/tx/7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433) · [Horizon](https://horizon-testnet.stellar.org/transactions/7b81e028c8ea7e83ee9d56c627c640677ffc2ebf26c3b7ffd6ac3108bee55433) |
+| `create_payment` · 0.25 XLM | 13:45:15 | 6453811 | [`d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf`](https://stellar.expert/explorer/testnet/tx/d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf) · [Horizon](https://horizon-testnet.stellar.org/transactions/d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf) |
+| `refund` · 0.25 XLM | 13:45:30 | 6453814 | [`177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327`](https://stellar.expert/explorer/testnet/tx/177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327) · [Horizon](https://horizon-testnet.stellar.org/transactions/177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327) |
 
 The submitted `get_record` used `--send=yes`. It cost 3,258 test stroops and
 returned the same record as `release`, with no contract writes or token transfer.
@@ -35,7 +35,8 @@ Subsequent checks below use simulation and create no transactions.
 
 ## Check the receipts
 
-From the repository root with Stellar CLI 30.1.0, use the public payer address
+Run `python3 scripts/demo.py --verify` to check the Wasm, token and records in one step.
+For a direct CLI check with Stellar CLI 30.1.0, use the public payer address
 as the simulation source. No private key or funded account of your own is needed.
 
 ```sh
