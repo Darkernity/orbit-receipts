@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c0d12">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Inspect two agent payment receipts on Stellar Testnet, check their transactions on Horizon and look up a job without a wallet.">
+  <meta property="og:title" content="Orbit Receipts">
+  <meta property="og:description" content="x402 moves the money. Orbit Receipts proves what was bought.">
+  <meta property="og:url" content="https://darkernity.github.io/orbit-receipts/">
+  <title>Orbit Receipts — Stellar Testnet</title>
+  <style>
+    :root {
+      --bg: #0c0d12;
+      --panel: #14151e;
+      --line: #2c2e3b;
+      --text: #f4f4fb;
+      --muted: #a5a8bb;
+      --accent: #bcacff;
+      --green: #70e1b2;
+      --amber: #ffc784;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, h3, p, dl, dd, pre { margin: 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: white; }
+    button, input { font: inherit; }
+    button, summary { cursor: pointer; }
+    button { background: none; border: 0; color: inherit; padding: 0; }
+    button:disabled { cursor: progress; color: var(--muted); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    code, pre, input { font-family: var(--mono); }
+    code, pre, dd { overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1160px, 90%); margin-inline: auto; }
+    .row, .btn, .link, .status { display: flex; gap: 8px; align-items: center; }
+    .apart { justify-content: space-between; }
+    .symbols { position: absolute; }
+    .icon {
+      flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor;
+      stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
+    }
+    .external { width: 15px; height: 15px; }
+    .link { display: inline-flex; gap: 4px; text-decoration: none; font-weight: 500; }
+    .link:hover { text-decoration: underline; }
+    .btn {
+      justify-content: center; min-height: 44px; padding: 10px 17px; border: 1px solid #393b4b;
+      background: #1a1b24; border-radius: 9px; text-decoration: none; color: var(--text);
+      font-size: .91rem; line-height: 1.25; font-weight: 600;
+    }
+    .btn:hover { background: #242532; border-color: #66687b; }
+    .primary { background: var(--accent); border-color: transparent; color: #151128; }
+    .primary:hover { background: #cbbfff; color: #151128; border-color: transparent; }
+    .primary:disabled { background: #756a9d; color: white; }
+    .bar { border-bottom: 1px solid var(--line); }
+    .bar .wrap { min-height: 76px; }
+    h1 { letter-spacing: -.035em; font-size: 1.35rem; font-weight: 650; }
+    .logo { width: 41px; height: 41px; }
+    nav.row { gap: 28px; font-size: .9rem; font-weight: 500; }
+    nav a { color: #c8c9d6; text-decoration: none; }
+    .network {
+      border-left: 1px solid #363744; padding-left: 26px; color: #d5d6e2;
+      font-size: .84rem; line-height: 1.35;
+    }
+    .network::before, .check::before {
+      content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%;
+      background: var(--green);
+    }
+    .hero {
+      display: grid; grid-template-columns: 1.13fr 1fr; align-items: center;
+      gap: 5%; padding-block: clamp(36px, 4vw, 60px);
+    }
+    .tagline {
+      font-size: clamp(2rem, 3.85vw, 3.15rem); line-height: 1.08;
+      letter-spacing: -.05em; font-weight: 650; text-wrap: balance;
+    }
+    .tagline span { color: var(--accent); }
+    .intro { color: #bbbdcc; margin-block: 19px 24px; font-size: 1.025rem; text-wrap: pretty; }
+    .actions { gap: 12px; flex-wrap: wrap; }
+    #video-link {
+      position: relative; aspect-ratio: 16 / 9; display: block;
+      border-radius: 16px; overflow: hidden; background: #1a163d; text-decoration: none;
+    }
+    #video-link::after {
+      content: ""; position: absolute; inset: 0; border: 1px solid #9381dc4a; border-radius: inherit;
+    }
+    #video-link:hover::after { border-color: var(--accent); }
+    .cover { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .caption {
+      position: absolute; inset: auto 0 0; justify-content: center;
+      background: linear-gradient(transparent, #0f1024c9 48%); padding: 44px 14px 16px;
+      font-size: .83rem; color: #e1ddfa; line-height: 1.45; text-align: center; text-wrap: balance;
+    }
+    .caption .icon { width: 17px; }
+    section { padding: 36px 0 42px; border-top: 1px solid var(--line); }
+    .section-head { margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+    h2 { font-size: 1.65rem; line-height: 1.25; letter-spacing: -.033em; font-weight: 630; }
+    .sub { font-size: .92rem; color: var(--muted); margin-top: 6px; }
+    #refresh {
+      color: #d9d9e7; font-size: .86rem; padding: 9px 13px; min-height: 40px;
+      background: transparent; border-color: var(--line); font-weight: 500;
+    }
+    #refresh:hover { border-color: #55576c; }
+    #refresh .icon { width: 16px; }
+    #refresh:disabled { color: var(--muted); }
+    #receipts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .receipt {
+      --pad: clamp(18px, 2vw, 26px);
+      border: 1px solid var(--line); background: var(--panel); border-radius: 16px;
+      padding: 23px var(--pad) 17px; display: flex; flex-direction: column;
+    }
+    .receipt-top { position: relative; padding-bottom: 19px; border-bottom: 1px dashed #393b4c; }
+    .receipt-top::before, .receipt-top::after {
+      position: absolute; content: ""; bottom: -8px; width: 8px; height: 16px;
+      border: solid var(--line); background: var(--bg); box-sizing: border-box;
+    }
+    .receipt-top::before {
+      left: calc(-1px - var(--pad)); border-width: 1px 1px 1px 0; border-radius: 0 9px 9px 0;
+    }
+    .receipt-top::after {
+      right: calc(-1px - var(--pad)); border-width: 1px 0 1px 1px; border-radius: 9px 0 0 9px;
+    }
+    .job { gap: 12px; flex-wrap: wrap; }
+    h3 { font: 600 1.15rem/1.25 var(--mono); letter-spacing: -.035em; }
+    .status {
+      width: fit-content; padding: 4px 9px; gap: 5px; font-size: .79rem;
+      font-weight: 600; line-height: 1.3; border-radius: 20px;
+      background: #16342d; color: var(--green);
+    }
+    .status .icon { width: 14px; height: 14px; stroke-width: 2.3; }
+    .refunded .status { background: #382e25; color: var(--amber); }
+    .amount { font-size: 1.72rem; line-height: 1.25; font-weight: 620; letter-spacing: -.035em; white-space: nowrap; }
+    .amount small { font-size: .85rem; font-weight: 500; color: #c4c5d5; letter-spacing: 0; }
+    .memo { margin-top: 8px; font-size: .94rem; color: #c1c2d0; }
+    .fields { display: grid; gap: 13px; padding-block: 17px 19px; }
+    dt { color: var(--muted); font-size: .805rem; line-height: 1.5; }
+    dd { font: .81rem/1.55 var(--mono); color: #e2e2ef; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .fields dd { user-select: all; }
+    .ledgers {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto;
+      border-top: 1px solid var(--line); padding-top: 15px;
+    }
+    .ledgers dd { font-size: .94rem; font-weight: 500; }
+    .ledgers .link {
+      font: 500 .855rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      margin-left: 9px; gap: 3px;
+    }
+    .check { margin-top: 15px; color: var(--muted); font-size: .82rem; }
+    .check::before { background: currentColor; }
+    .check[data-state="confirmed"] { color: var(--green); }
+    .check[data-state="unavailable"] { color: var(--amber); }
+    .check[data-state="failed"], [role="alert"] { color: #ffabad; }
+    form { display: grid; grid-template-columns: minmax(0, 3fr) minmax(148px, 1fr) auto; gap: 14px; align-items: end; }
+    label { display: grid; gap: 7px; min-width: 0; font-size: .88rem; font-weight: 550; }
+    input {
+      width: 100%; min-width: 0; padding: 0 13px; height: 45px; background: var(--panel);
+      color: var(--text); font-size: .88rem; font-weight: 400; border-radius: 8px; border: 1px solid #393b4b;
+    }
+    input:not(:focus) { text-overflow: ellipsis; }
+    input[aria-invalid="true"] { border-color: #ffabad; }
+    form .btn { min-height: 45px; }
+    #feedback:not(:empty), #error:not(:empty) { margin-top: 13px; font-size: .95rem; }
+    #feedback { color: #dfd9fc; overflow-wrap: anywhere; }
+    details { margin-top: 14px; font-size: .9rem; color: #c1c2d0; }
+    summary { width: fit-content; color: var(--accent); }
+    summary:hover { color: white; }
+    details p { margin-top: 10px; }
+    pre {
+      white-space: pre-wrap; background: var(--panel); padding: 16px; border-radius: 10px;
+      margin-top: 10px; font-size: .85rem; color: var(--text);
+    }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .885rem; }
+    footer .wrap { padding-block: 26px; flex-wrap: wrap; gap: 12px; }
+    footer strong { color: #dadbe6; margin-right: 10px; }
+    @media (max-width: 1050px) {
+      .hero { gap: 4%; grid-template-columns: 1.17fr 1fr; }
+      .intro { margin-block: 14px 20px; }
+      .caption { font-size: .78rem; padding-bottom: 12px; }
+      .receipt .job { gap: 8px; }
+      .ledgers .link { margin-left: 0; display: flex; width: fit-content; min-height: 30px; }
+    }
+    @media (max-width: 880px) {
+      .wrap { width: min(660px, 90%); }
+      .hero { grid-template-columns: 1fr; gap: 28px; }
+      .tagline { font-size: clamp(2rem, 6.7vw, 3.12rem); }
+      .caption { font-size: .88rem; padding: 40px 18px 16px; }
+      #receipts { grid-template-columns: 1fr; }
+      .receipt { --pad: 22px; }
+      form { grid-template-columns: minmax(0, 1fr) auto; }
+      label:first-child { grid-column: 1 / -1; }
+      input { font-size: 1rem; }
+      .ledgers .link { display: inline-flex; margin-left: 8px; }
+    }
+    @media (max-width: 620px) {
+      nav a { display: none; }
+      .bar .wrap { min-height: 64px; }
+      .logo { width: 34px; height: 34px; }
+      h1 { font-size: 1.11rem; }
+      .network { border: 0; padding: 0; font-size: .78rem; gap: 6px; }
+      .hero { padding-block: 30px; gap: 24px; }
+      .tagline { font-size: clamp(1.61rem, 7.85vw, 2.7rem); line-height: 1.12; }
+      .intro { font-size: .95rem; }
+      .caption { font-size: .77rem; padding: 28px 19px 10px; }
+      .caption .icon { display: none; }
+      section { padding-block: 28px 32px; }
+      h2 { font-size: 1.42rem; }
+      .sub { font-size: .855rem; }
+      .section-head { margin-bottom: 16px; }
+      #book .section-head { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+      #book .section-head > div { display: contents; }
+      #book .sub { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+      #refresh { font-size: .8rem; padding-inline: 10px; }
+      #receipts { gap: 16px; }
+      .receipt { --pad: 17px; padding-block: 18px 15px; }
+      h3 { font-size: 1rem; }
+      .status { padding: 4px 7px; font-size: .74rem; }
+      .amount { font-size: 1.38rem; }
+      .amount small { font-size: .78rem; }
+      .memo { font-size: .875rem; }
+      .ledgers .link { display: flex; margin: 0; min-height: 34px; }
+      .check { margin-top: 6px; }
+      footer strong { display: block; margin-bottom: 4px; }
+    }
+    @media (max-width: 375px) {
+      .btn { padding-inline: 12px; }
+      .fields dd { font-size: .77rem; }
+      .receipt .job { gap: 5px; flex-direction: column; align-items: start; }
+      .bar h1 { font-size: .98rem; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="return" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h12a6 6 0 0 1 0 12"/></symbol>
+  </svg>
+  <header class="bar">
+    <div class="wrap row apart">
+      <h1 class="row">
+        <svg class="logo" aria-hidden="true" viewBox="0 0 44 44" fill="none">
+          <circle cx="22" cy="22" r="14" fill="#bcacff"/>
+          <g transform="rotate(-32 22 22)">
+            <path d="M8 17C0 18 0 22 2 24c5 6 34 6 40 0 2-2 1-5-6-7" stroke="#0c0d12" stroke-width="6"/>
+            <path d="M8 17C0 18 0 22 2 24c5 6 34 6 40 0 2-2 1-5-6-7" stroke="#d3cbff" stroke-width="2.3"/>
+          </g>
+          <circle cx="35" cy="6" r="3" fill="#fff"/>
+        </svg>
+        Orbit Receipts
+      </h1>
+      <nav class="row" aria-label="Page">
+        <a href="#book">Receipt book</a>
+        <a href="#lookup">Lookup</a>
+        <span class="network row">Stellar Testnet</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="tagline">x402 moves the money. Orbit Receipts proves <span>what was bought.</span></p>
+        <p class="intro">A read-only receipt book for agent payments on Stellar Testnet.</p>
+        <div class="actions row">
+          <a class="btn primary" href="https://github.com/darkernity/orbit-receipts">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21v-3c0-1 .25-1.6.9-2.1C6.4 15.5 4 14.2 4 10.1c0-1.3.4-2.6 1.5-3.6-.4-1.3-.4-2.4.1-3.5 1.3 0 2.5.5 3.7 1.3a13 13 0 0 1 5.4 0C15.9 3.5 17.2 3 18.4 3c.5 1.1.5 2.2.1 3.5A5 5 0 0 1 20 10c0 4.1-2.4 5.5-5.9 5.9.65.5.9 1.1.9 2.1v3M9 19c-4 1-4-2.5-6-3"/></svg>
+            GitHub
+            <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <a class="btn" id="lab" href="https://lab.stellar.org/r/testnet/contract/CBBIDHUDXNAYPDC43BBL2LLQZ2VY5QOZYMKUNWWJGGTGPYKC6MF6Q6BY">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7L4.5 19A1.4 1.4 0 0 0 6 21h12a1.4 1.4 0 0 0 1.5-2L14 10V3M7.5 14.5h9"/></svg>
+            Stellar Lab
+            <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <a id="video-link" href="https://github.com/darkernity/orbit-receipts/blob/main/README.md" title="Read the demo instructions on GitHub">
+        <svg class="cover" viewBox="0 0 640 360" aria-hidden="true" fill="none">
+          <defs>
+            <radialGradient id="sky" cx=".5" cy=".43" r=".65">
+              <stop stop-color="#554299"/><stop offset=".55" stop-color="#282351"/><stop offset="1" stop-color="#121329"/>
+            </radialGradient>
+            <linearGradient id="paper" x1="0" y1="0" x2=".85" y2="1">
+              <stop stop-color="#fff"/><stop offset=".44" stop-color="#e3ddff"/><stop offset="1" stop-color="#a898f5"/>
+            </linearGradient>
+            <linearGradient id="ring" x1="0" y1="0" x2="1" y2=".2">
+              <stop stop-color="#9589f2"/><stop offset=".6" stop-color="#f5f2ff"/><stop offset="1" stop-color="#7366d2"/>
+            </linearGradient>
+            <linearGradient id="stamp" x1="0" y1="0" x2=".8" y2="1">
+              <stop stop-color="#b09aff"/><stop offset="1" stop-color="#593cd1"/>
+            </linearGradient>
+            <pattern id="stars" width="149" height="116" patternUnits="userSpaceOnUse">
+              <path d="M6 68h.1M44 101h.1M92 18h.1M136 76h.1M70 58h.1" stroke="#cdc1ff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+              <path d="M23 13h1M113 50h1M82 78h1M54 24h1M18 37h1M122 108h1M78 5h1" stroke="#fff" opacity=".5"/>
+            </pattern>
+            <path id="spark" d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z" fill="#f5f1ff"/>
+            <path id="slip" d="M0 0l10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8v178l-10-8-10 8-10-8-10 8-10-8-10 8-10-8-10 8-10-8-10 8-10-8-10 8-10-8-10 8Z"/>
+          </defs>
+          <path fill="url(#sky)" d="M0 0h640v360H0z"/>
+          <path fill="url(#stars)" d="M0 0h640v360H0z"/>
+          <g transform="rotate(-18 320 161)" stroke="#9d91ff">
+            <ellipse cx="320" cy="161" rx="380" ry="130" opacity=".26"/>
+            <ellipse cx="320" cy="161" rx="305" ry="103" opacity=".42" stroke-dasharray="3 6"/>
+            <ellipse cx="320" cy="161" rx="244" ry="82" opacity=".5"/>
+            <ellipse cx="320" cy="161" rx="186" ry="58" opacity=".52"/>
+            <circle cx="154" cy="252" r="5" fill="#d4caff"/>
+            <circle cx="506" cy="161" r="5" fill="#eeeaff"/>
+            <circle cx="93" cy="131" r="3" fill="#ac94ff"/>
+          </g>
+          <g transform="rotate(12 316 161) translate(245 65)">
+            <use href="#slip" fill="#291964" transform="translate(7 10)"/>
+            <use href="#slip" fill="#8676d8" transform="translate(3 4)"/>
+            <use href="#slip" fill="url(#paper)" stroke="#f0ebff" stroke-width="1.5" stroke-linejoin="round"/>
+            <g stroke="#6b5caf" stroke-width="6" stroke-linecap="round">
+              <path d="M21 33h44M21 65h53m29 0h15M21 85h36m46 0h15M21 105h48m34 0h15"/>
+              <path d="M21 47h21" opacity=".5" stroke-width="4"/>
+            </g>
+            <path d="M19 121h102" stroke="#7b6dc3" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M21 133v18m5-18v18m4-18v18m8-18v18m8-18v18m5-18v18m8-18v18m4-18v18m4-18v18m9-18v18m7-18v18m5-18v18m8-18v18" stroke="#6f5dbc" stroke-width="3"/>
+            <g transform="translate(134 119)">
+              <circle cy="4" r="35" fill="#40319c"/>
+              <circle r="35" fill="url(#stamp)" stroke="#c6b8ff" stroke-width="2"/>
+              <path d="m-15 2 10 10L15-11" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g transform="rotate(-18 320 161)">
+            <path d="M76 161a244 82 0 0 0 488 0" stroke="url(#ring)" stroke-width="2"/>
+            <circle cx="172" cy="226" r="15" fill="#856bff" opacity=".24"/>
+            <circle cx="172" cy="226" r="8" fill="url(#paper)"/>
+          </g>
+          <use href="#spark" x="158" y="81"/><use href="#spark" x="439" y="73"/>
+          <use href="#spark" x="513" y="233"/><use href="#spark" x="214" y="194"/>
+          <use href="#spark" x="93" y="216"/>
+        </svg>
+        <span class="caption row">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg>
+          Demo video — link will be added before the Dec 30 deadline
+        </span>
+      </a>
+    </div>
+
+    <section id="book" aria-labelledby="book-title">
+      <div class="row apart section-head">
+        <div>
+          <h2 id="book-title">Receipt book</h2>
+          <p class="sub">
+            <a class="link" href="https://github.com/darkernity/orbit-receipts/blob/main/evidence/testnet.json">Saved Dec 26, 2026 <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+            · Horizon checks each deposit and settlement.
+          </p>
+        </div>
+        <button class="btn" type="button" id="refresh" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg>
+          Check again
+        </button>
+      </div>
+      <noscript>Enable JavaScript for the live checks or <a href="https://github.com/darkernity/orbit-receipts/blob/main/EVIDENCE.md">read the saved receipts and transactions</a>.</noscript>
+      <div id="receipts"></div>
+      <template id="receipt">
+        <article class="receipt">
+          <div class="receipt-top">
+            <div class="row apart">
+              <div class="row job">
+                <h3>Job ID</h3>
+                <span class="status"><svg class="icon" aria-hidden="true"><use/></svg><span></span></span>
+              </div>
+              <p class="amount"><span></span> <small>XLM</small></p>
+            </div>
+            <p class="memo" title="Memo"></p>
+          </div>
+          <dl class="fields">
+            <div><dt>Payer</dt><dd class="payer"></dd></div>
+            <div><dt>Payee</dt><dd class="payee"></dd></div>
+            <div><dt>Artifact SHA-256</dt><dd class="artifact_hash"></dd></div>
+          </dl>
+          <dl class="ledgers">
+            <div>
+              <dt>Created ledger</dt>
+              <dd><span class="created_ledger"></span>
+                <a class="link deposit"><span>Deposit</span><svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+              </dd>
+            </div>
+            <div>
+              <dt>Settled ledger</dt>
+              <dd><span class="settled_ledger"></span>
+                <a class="link settle"><span></span><svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+              </dd>
+            </div>
+          </dl>
+          <p class="check row" role="status">Saved receipt</p>
+        </article>
+      </template>
+    </section>
+
+    <section id="lookup" aria-labelledby="lookup-title">
+      <div class="section-head">
+        <h2 id="lookup-title">Look up a receipt</h2>
+        <p class="sub">Simulate <code>get_record</code> on Stellar Testnet. No wallet, signature or transaction fee.</p>
+      </div>
+      <form id="query" novalidate>
+        <label>Payer address
+          <input type="text" id="payer" placeholder="Public Stellar address" autocapitalize="characters" autocomplete="off" spellcheck="false" required aria-describedby="error">
+        </label>
+        <label>Job ID
+          <input type="text" id="job" list="sample-jobs" placeholder="usage_0042" autocapitalize="none" autocomplete="off" spellcheck="false" required aria-describedby="error">
+        </label>
+        <button type="submit" class="btn primary" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          Look up
+        </button>
+      </form>
+      <datalist id="sample-jobs"></datalist>
+      <p id="error" role="alert"></p>
+      <p id="feedback" role="status"></p>
+      <details id="result" hidden>
+        <summary>View all fields</summary>
+        <pre></pre>
+      </details>
+      <details id="manual">
+        <summary>Verify manually</summary>
+        <div lang="en">
+          <p>In Lab, select <code>get_record</code>, enter the payer and job ID above, then simulate.
+            The contract link does not prefill arguments. Horizon lists account transactions only.</p>
+          <p>To check both saved receipts locally, run <code>python3 scripts/demo.py --verify</code>.</p>
+        </div>
+        <div lang="zh-Hans" hidden>
+          <p>完整 get_record 请本地跑 demo.py --verify 或用 Lab 手动调用。Lab 链接仅打开合约页，请选择
+            <code>get_record</code>，填入上方付款地址与任务号后模拟。Horizon 仅列出账户交易。</p>
+          <p>本地命令 <code>python3 scripts/demo.py --verify</code> 仅核验已存的两张收据。</p>
+        </div>
+        <p class="actions row">
+          <a class="link" id="manual-lab" href="https://lab.stellar.org/r/testnet/contract/CBBIDHUDXNAYPDC43BBL2LLQZ2VY5QOZYMKUNWWJGGTGPYKC6MF6Q6BY">
+            <span lang="en">Open this query in Stellar Lab</span><span lang="zh-Hans" hidden>在 Stellar Lab 打开此查询</span>
+            <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <a class="link" id="account" hidden>Horizon account transactions<svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap row apart">
+      <p><strong>Trust and limits</strong> The payer decides · Testnet only · No dispute resolution</p>
+      <a class="link" href="https://github.com/darkernity/orbit-receipts/blob/main/LICENSE">MIT license<svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+
+  <!-- Kept inline so the two receipts survive a Testnet reset or a Horizon outage.
+       Source: evidence/testnet.json, with only the deposit and settlement transactions. -->
+  <script type="application/json" id="snapshot">
+  {
+    "contract": "CBBIDHUDXNAYPDC43BBL2LLQZ2VY5QOZYMKUNWWJGGTGPYKC6MF6Q6BY",
+    "records": [
+      {
+        "amount": "10000000",
+        "artifact_hash": "a7bd04a741c6151dd1620c63b4b51b2b7af9314f8ed2ccf65d4b5ea419fab1ba",
+        "created_ledger": 6453803,
+        "job_id": "usage_0042",
+        "memo": "Aggregate input and output tokens for batch 42",
+        "payee": "GCBJ7CVES7UFELSJTPAHXITCVIYGCJTRMNM3G4BTMFRLUSFBDKPIATVV",
+        "payer": "GB6YA2XIQKO7QJCK7XUFVNQNY5XZCLWN66V3VWX5X47G5C24CKK6JTHH",
+        "settled_ledger": 6453806,
+        "status": "Released",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      {
+        "amount": "2500000",
+        "artifact_hash": null,
+        "created_ledger": 6453811,
+        "job_id": "usage_0043",
+        "memo": "Cancelled usage report for batch 43",
+        "payee": "GCBJ7CVES7UFELSJTPAHXITCVIYGCJTRMNM3G4BTMFRLUSFBDKPIATVV",
+        "payer": "GB6YA2XIQKO7QJCK7XUFVNQNY5XZCLWN66V3VWX5X47G5C24CKK6JTHH",
+        "settled_ledger": 6453814,
+        "status": "Refunded",
+        "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      }
+    ],
+    "transactions": [
+      {
+        "job_id": "usage_0042",
+        "method": "create_payment",
+        "hash": "64e49a5105c8ec0d23c040f086acdf6cb860003c10b3069c5e4459a9fed88a3a"
+      },
+      {
+        "job_id": "usage_0042",
+        "method": "release",
+        "hash": "62d8f7682bfdf08e284783bee35218364f36439be5ec02da5d04be1441762663"
+      },
+      {
+        "job_id": "usage_0043",
+        "method": "create_payment",
+        "hash": "d3dcd89f4285bf19b3e7a08879a2a423325e66a6488fb7f3c2b9b23632c04bcf"
+      },
+      {
+        "job_id": "usage_0043",
+        "method": "refund",
+        "hash": "177e24766dd4c7f7cc9da86b005c8940d0eec4f8b3dfbbe1b6992b4e98fe9327"
+      }
+    ]
+  }
+  </script>
+  <script>
+    'use strict';
+    const snapshot = JSON.parse(document.getElementById('snapshot').textContent);
+    const horizon = 'https://horizon-testnet.stellar.org';
+    const rpc = 'https://soroban-testnet.stellar.org';
+    const refresh = document.getElementById('refresh');
+
+    // Keep all seven decimal places available, even for amounts larger than a JS Number.
+    function xlm(stroops) {
+      const digits = stroops.padStart(8, '0');
+      const fraction = digits.slice(-7).replace(/0+$/, '');
+      return digits.slice(0, -7) + (fraction ? '.' + fraction : '');
+    }
+
+    function showReceipt(record) {
+      const card = document.getElementById('receipt').content.firstElementChild.cloneNode(true);
+      const released = record.status === 'Released';
+      card.querySelector('h3').textContent = record.job_id;
+      card.classList.toggle('refunded', !released);
+      card.querySelector('.status use').setAttribute('href', released ? '#tick' : '#return');
+      card.querySelector('.status span').textContent = record.status;
+      card.querySelector('.amount span').textContent = xlm(record.amount);
+      for (const key of ['memo', 'created_ledger', 'settled_ledger']) {
+        card.querySelector('.' + key).textContent = record[key];
+      }
+      // An optional midpoint break keeps the whole identifier selectable on narrow screens.
+      for (const key of ['payer', 'payee', 'artifact_hash']) {
+        const field = card.querySelector('.' + key);
+        const value = record[key];
+        if (value === null) field.textContent = '—';
+        else {
+          const middle = value.length / 2;
+          field.append(value.slice(0, middle), document.createElement('wbr'), value.slice(middle));
+        }
+      }
+
+      function setLink(selector, method, label) {
+        const tx = snapshot.transactions.find(t => t.job_id === record.job_id && t.method === method);
+        const link = card.querySelector(selector);
+        link.href = horizon + '/transactions/' + tx.hash;
+        link.querySelector('span').textContent = label;
+        link.setAttribute('aria-label', label + ' for ' + record.job_id + ' on Horizon');
+        return { link, label, hash: tx.hash };
+      }
+      const deposit = setLink('.deposit', 'create_payment', 'Deposit');
+      const settle = released ? setLink('.settle', 'release', 'Release') : setLink('.settle', 'refund', 'Refund');
+      document.getElementById('receipts').append(card);
+      return { check: card.querySelector('.check'), transactions: [deposit, settle] };
+    }
+
+    async function readJSON(url, options, controller = new AbortController()) {
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(url, {
+          credentials: 'omit', cache: 'no-store', signal: controller.signal, ...options
+        });
+        if (!response.ok) throw new Error('Read failed');
+        return await response.json();
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function checkTransaction({ link, label, hash }) {
+      try {
+        const tx = await readJSON(link.href);
+        if ((tx.hash === undefined || tx.hash === hash) && typeof tx.successful === 'boolean') {
+          return { label, state: tx.successful ? 'confirmed' : 'failed' };
+        }
+      } catch {
+        // A timeout, a Testnet reset or a network error says nothing about settlement.
+      }
+      return { label, state: 'unavailable' };
+    }
+
+    // Horizon confirms transaction success only. Receipt fields stay tied to the capture.
+    const cards = snapshot.records.map(showReceipt);
+    async function checkHorizon() {
+      refresh.disabled = true;
+      await Promise.all(cards.map(async ({ check, transactions }) => {
+        check.dataset.state = 'checking';
+        check.textContent = 'Checking transactions on Horizon…';
+        const results = await Promise.all(transactions.map(checkTransaction));
+        const failed = results.some(r => r.state === 'failed');
+        const confirmed = results.every(r => r.state === 'confirmed');
+        check.dataset.state = failed ? 'failed' : confirmed ? 'confirmed' : 'unavailable';
+        check.textContent = confirmed
+          ? 'Both transactions confirmed on Horizon'
+          : 'Saved receipt · ' + results.map(r => r.label + ' ' + r.state).join(' · ');
+      }));
+      refresh.disabled = false;
+    }
+    refresh.addEventListener('click', checkHorizon);
+    checkHorizon();
+
+    // Decode only public G (account) and C (contract) StrKeys. Check the version
+    // byte and little-endian CRC16 before using an address in a link or a request.
+    function publicBytes(address) {
+      if (typeof address !== 'string' || !/^[GC][A-Z2-7]{55}$/.test(address)) return null;
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const bytes = [];
+      let bits = 0, buffer = 0;
+      for (const char of address) {
+        buffer = (buffer << 5) | alphabet.indexOf(char);
+        bits += 5;
+        if (bits >= 8) {
+          bits -= 8;
+          bytes.push((buffer >>> bits) & 255);
+        }
+      }
+      if (bytes[0] !== (address.startsWith('G') ? 48 : 16)) return null;
+      let crc = 0;
+      for (const byte of bytes.slice(0, 33)) {
+        crc ^= byte << 8;
+        for (let i = 0; i < 8; i++) crc = (crc << 1) ^ (crc & 0x8000 ? 0x1021 : 0);
+      }
+      return (crc & 65535) === bytes[33] + 256 * bytes[34] ? bytes.slice(1, 33) : null;
+    }
+
+    // Minimal unsigned TransactionEnvelope for this one public getter only.
+    // XDR uses big-endian words and four-byte padding for both ASCII symbols.
+    function getRecordXDR(payer, job) {
+      const words = (...values) => values.flatMap(n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]);
+      const symbol = s => [...words(s.length), ...new TextEncoder().encode(s), ...Array(-s.length & 3).fill(0)];
+      const account = payer.startsWith('G');
+      const source = publicBytes(account ? payer : snapshot.records[0].payer);
+      const envelope = [
+        ...words(2, 0), ...source,              // ENVELOPE_TYPE_TX, ed25519 source
+        ...words(100, 0, 0, 0, 0),             // Fee, dummy sequence, no conditions or memo
+        ...words(1, 0, 24, 0),                 // One InvokeHostFunction, invoke contract
+        ...words(1), ...publicBytes(snapshot.contract), ...symbol('get_record'),
+        ...words(2, 18),                       // Two arguments, first is SCV_ADDRESS
+        ...(account ? words(0, 0) : words(1)), ...publicBytes(payer),
+        ...words(15), ...symbol(job),          // SCV_SYMBOL
+        ...words(0, 0, 0)                      // No authorization, extension or signatures
+      ];
+      return btoa(String.fromCharCode(...envelope));
+    }
+
+    // Request decoded SCVals. Only an explicit void is a missing record.
+    function parseRecord(value, payer, job) {
+      if (value === 'void') return null;
+      const fields = Object.fromEntries(value.map.map(({key, val}) => [key.symbol, val]));
+      const record = {
+        job_id: fields.job_id.symbol,
+        status: fields.status.vec[0].symbol,
+        amount: fields.amount.i128,
+        payer: fields.payer.address,
+        payee: fields.payee.address,
+        token: fields.token.address,
+        memo: fields.memo.string,
+        artifact_hash: fields.artifact_hash === 'void' ? null : fields.artifact_hash.bytes,
+        created_ledger: fields.created_ledger.u32,
+        settled_ledger: fields.settled_ledger === 'void' ? null : fields.settled_ledger.u32
+      };
+      if (record.payer !== payer || record.job_id !== job || !publicBytes(record.payee) ||
+          record.token !== snapshot.records[0].token || !['Pending', 'Released', 'Refunded'].includes(record.status) ||
+          typeof record.amount !== 'string' || !/^[1-9]\d*$/.test(record.amount) || typeof record.memo !== 'string' ||
+          !Number.isInteger(record.created_ledger) ||
+          (record.status === 'Pending' ? record.settled_ledger !== null : !Number.isInteger(record.settled_ledger)) ||
+          (record.status === 'Released' ? !/^[0-9a-f]{64}$/.test(record.artifact_hash) : record.artifact_hash !== null)) {
+        throw new Error('Unexpected receipt');
+      }
+      return record;
+    }
+
+    const form = document.getElementById('query');
+    const payerInput = document.getElementById('payer');
+    const jobInput = document.getElementById('job');
+    const submit = form.querySelector('button');
+    const error = document.getElementById('error');
+    const feedback = document.getElementById('feedback');
+    const result = document.getElementById('result');
+    const manual = document.getElementById('manual');
+    const accountLink = document.getElementById('account');
+    let active;
+
+    if (navigator.language.startsWith('zh')) {
+      manual.querySelectorAll('[lang]').forEach(el => { el.hidden = el.lang === 'en'; });
+    }
+
+    function resetLookup() {
+      active?.abort();
+      active = null;
+      submit.disabled = false;
+      result.hidden = true;
+      result.open = false;
+      error.textContent = feedback.textContent = result.querySelector('pre').textContent = '';
+      for (const input of [payerInput, jobInput]) input.removeAttribute('aria-invalid');
+      const payer = payerInput.value.trim().toUpperCase();
+      accountLink.hidden = !(payer.startsWith('G') && publicBytes(payer));
+      if (accountLink.hidden) accountLink.removeAttribute('href');
+      else accountLink.href = horizon + '/accounts/' + payer + '/transactions?order=desc';
+    }
+
+    function invalid(input, message) {
+      error.textContent = message;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    }
+
+    for (const record of snapshot.records) {
+      document.getElementById('sample-jobs').append(new Option(record.status, record.job_id));
+    }
+    payerInput.value = snapshot.records[0].payer;
+    jobInput.value = snapshot.records[0].job_id;
+    resetLookup();
+    form.addEventListener('input', resetLookup);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      resetLookup();
+      const payer = payerInput.value.trim().toUpperCase();
+      const job = jobInput.value.trim();
+      if (!publicBytes(payer)) {
+        return invalid(payerInput, 'Enter a valid public Stellar address starting with G or C.');
+      }
+      if (!/^[A-Za-z0-9_]{1,32}$/.test(job)) {
+        return invalid(jobInput, 'Use 1–32 letters, digits or underscores for the job ID.');
+      }
+
+      const request = new AbortController();
+      active = request;
+      submit.disabled = true;
+      feedback.textContent = 'Simulating get_record on Testnet…';
+      try {
+        const reply = await readJSON(rpc, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jsonrpc: '2.0', id: 1, method: 'simulateTransaction',
+            params: { transaction: getRecordXDR(payer, job), xdrFormat: 'json' }
+          })
+        }, request);
+        if (active !== request) return;
+        const data = reply.result;
+        if (reply.error || !data || data.error || data.restorePreamble || !Number.isInteger(data.latestLedger)) {
+          throw new Error('Simulation unavailable');
+        }
+        const record = parseRecord(data.results[0].returnValueJson, payer, job);
+        const at = ' · Testnet ledger ' + data.latestLedger;
+        if (record === null) {
+          feedback.textContent = 'No receipt found for this payer and job ID' + at;
+        } else {
+          feedback.textContent = job + ' · ' + record.status + ' · ' + xlm(record.amount) + ' XLM' + at;
+          result.querySelector('pre').textContent = JSON.stringify(record, null, 2);
+          result.hidden = false;
+        }
+      } catch {
+        if (active !== request) return;
+        error.textContent = 'Could not verify this receipt with Stellar RPC. Retry or use the manual steps below.';
+        feedback.textContent = '';
+        manual.open = true;
+      } finally {
+        if (active === request) {
+          active = null;
+          submit.disabled = false;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
