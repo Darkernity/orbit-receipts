@@ -46,8 +46,8 @@ even if the first job has already settled.
 ```mermaid
 flowchart LR
     P[Payer] --> C[create_payment] --> E[Contract escrow]
-    E --> R["release(artifact_hash)"] --> B[Payee]
-    E --> F[refund] --> P
+    E -->|Payer signs| R["release(artifact_hash)"] --> B[Payee]
+    E -->|Payer signs| F[refund] --> P
     A[Anyone] -.-> G["get_record(payer, job_id)"]
     G -. public read .-> D[Stored receipt or null]
 ```

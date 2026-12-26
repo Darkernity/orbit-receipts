@@ -268,7 +268,7 @@
         <p class="tagline">x402 moves the money. Orbit Receipts proves <span>what was bought.</span></p>
         <p class="intro">A read-only receipt book for agent payments on Stellar Testnet.</p>
         <div class="actions row">
-          <a class="btn primary" href="https://github.com/darkernity/orbit-receipts">
+          <a class="btn primary" href="https://github.com/Darkernity/orbit-receipts">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21v-3c0-1 .25-1.6.9-2.1C6.4 15.5 4 14.2 4 10.1c0-1.3.4-2.6 1.5-3.6-.4-1.3-.4-2.4.1-3.5 1.3 0 2.5.5 3.7 1.3a13 13 0 0 1 5.4 0C15.9 3.5 17.2 3 18.4 3c.5 1.1.5 2.2.1 3.5A5 5 0 0 1 20 10c0 4.1-2.4 5.5-5.9 5.9.65.5.9 1.1.9 2.1v3M9 19c-4 1-4-2.5-6-3"/></svg>
             GitHub
             <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg>
@@ -281,7 +281,7 @@
         </div>
       </div>
 
-      <a id="video-link" href="https://github.com/darkernity/orbit-receipts/blob/main/README.md" title="Read the demo instructions on GitHub">
+      <a id="video-link" href="https://github.com/Darkernity/orbit-receipts/blob/main/README.md" title="Read the demo instructions on GitHub">
         <svg class="cover" viewBox="0 0 640 360" aria-hidden="true" fill="none">
           <defs>
             <radialGradient id="sky" cx=".5" cy=".43" r=".65">
@@ -351,7 +351,7 @@
         <div>
           <h2 id="book-title">Receipt book</h2>
           <p class="sub">
-            <a class="link" href="https://github.com/darkernity/orbit-receipts/blob/main/evidence/testnet.json">Saved Dec 26, 2026 <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="link" href="https://github.com/Darkernity/orbit-receipts/blob/main/evidence/testnet.json">Saved Dec 26, 2026 <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
             · Horizon checks each deposit and settlement.
           </p>
         </div>
@@ -360,7 +360,7 @@
           Check again
         </button>
       </div>
-      <noscript>Enable JavaScript for the live checks or <a href="https://github.com/darkernity/orbit-receipts/blob/main/EVIDENCE.md">read the saved receipts and transactions</a>.</noscript>
+      <noscript>Enable JavaScript for the live checks or <a href="https://github.com/Darkernity/orbit-receipts/blob/main/EVIDENCE.md">read the saved receipts and transactions</a>.</noscript>
       <div id="receipts"></div>
       <template id="receipt">
         <article class="receipt">
@@ -370,7 +370,7 @@
                 <h3>Job ID</h3>
                 <span class="status"><svg class="icon" aria-hidden="true"><use/></svg><span></span></span>
               </div>
-              <p class="amount"><span></span> <small>XLM</small></p>
+              <p class="amount"><span></span> <small>test XLM</small></p>
             </div>
             <p class="memo" title="Memo"></p>
           </div>
@@ -436,7 +436,7 @@
         </div>
         <p class="actions row">
           <a class="link" id="manual-lab" href="https://lab.stellar.org/r/testnet/contract/CBBIDHUDXNAYPDC43BBL2LLQZ2VY5QOZYMKUNWWJGGTGPYKC6MF6Q6BY">
-            <span lang="en">Open this query in Stellar Lab</span><span lang="zh-Hans" hidden>在 Stellar Lab 打开此查询</span>
+            <span lang="en">Open contract in Stellar Lab</span><span lang="zh-Hans" hidden>在 Stellar Lab 打开合约</span>
             <svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg>
           </a>
           <a class="link" id="account" hidden>Horizon account transactions<svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -446,8 +446,8 @@
   </main>
   <footer>
     <div class="wrap row apart">
-      <p><strong>Trust and limits</strong> The payer decides · Testnet only · No dispute resolution</p>
-      <a class="link" href="https://github.com/darkernity/orbit-receipts/blob/main/LICENSE">MIT license<svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <p><strong>Trust and limits</strong> The payer decides · Testnet only · No dispute resolution · No x402 gateway</p>
+      <a class="link" href="https://github.com/Darkernity/orbit-receipts/blob/main/LICENSE">MIT license<svg class="icon external" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </footer>
 
@@ -544,11 +544,12 @@
 
       function setLink(selector, method, label) {
         const tx = snapshot.transactions.find(t => t.job_id === record.job_id && t.method === method);
+        const ledger = method === 'create_payment' ? record.created_ledger : record.settled_ledger;
         const link = card.querySelector(selector);
         link.href = horizon + '/transactions/' + tx.hash;
         link.querySelector('span').textContent = label;
         link.setAttribute('aria-label', label + ' for ' + record.job_id + ' on Horizon');
-        return { link, label, hash: tx.hash };
+        return { link, label, hash: tx.hash, ledger };
       }
       const deposit = setLink('.deposit', 'create_payment', 'Deposit');
       const settle = released ? setLink('.settle', 'release', 'Release') : setLink('.settle', 'refund', 'Refund');
@@ -569,10 +570,10 @@
       }
     }
 
-    async function checkTransaction({ link, label, hash }) {
+    async function checkTransaction({ link, label, hash, ledger }) {
       try {
         const tx = await readJSON(link.href);
-        if ((tx.hash === undefined || tx.hash === hash) && typeof tx.successful === 'boolean') {
+        if (tx.hash === hash && tx.ledger === ledger && typeof tx.successful === 'boolean') {
           return { label, state: tx.successful ? 'confirmed' : 'failed' };
         }
       } catch {
